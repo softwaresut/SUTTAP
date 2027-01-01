@@ -1,0 +1,100 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "trailingSlash": false,
+  "regions": ["gru1"],
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    },
+    {
+      "source": "/nfc/(.*)",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        }
+      ]
+    },
+    {
+      "source": "/t/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, no-cache, must-revalidate, max-age=0"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        }
+      ]
+    },
+    {
+      "source": "/suttap-media/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=86400"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/admin/:route*",
+      "destination": "/api/admin?route=:route*"
+    },
+    {
+      "source": "/api/merchant/:route*",
+      "destination": "/api/merchant?route=:route*"
+    },
+    {
+      "source": "/api/v1/:route*",
+      "destination": "/api/v1?route=:route*"
+    },
+    {
+      "source": "/api/webhooks/pix/:provider",
+      "destination": "/api/webhooks-pix?provider=:provider"
+    },
+    {
+      "source": "/nfc/:slug",
+      "destination": "/api/nfc?slug=:slug"
+    },
+    {
+      "source": "/t/:serial",
+      "destination": "/api/table?serial=:serial"
+    },
+    {
+      "source": "/admin",
+      "destination": "/api/admin"
+    },
+    {
+      "source": "/painel",
+      "destination": "/api/merchant"
+    }
+  ]
+}

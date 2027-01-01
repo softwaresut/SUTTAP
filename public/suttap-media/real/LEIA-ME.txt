@@ -1,0 +1,12 @@
+COMO ADICIONAR A FOTO REAL E O VÍDEO REAL NO SITE SUT TAP
+=========================================================
+
+1. Salve seus arquivos reais nesta pasta (`public/suttap-media/real/`):
+   - Foto real na mão / bancada:  bancada-real.jpg  (horizontal 4:3 ou 16:9)
+   - Vídeo real encostando NFC:   teste-nfc-real.mp4 (MP4 H.264, 16:9 de preferência)
+
+2. Abra o arquivo `src/suttap/data.ts` e preencha em `REAL_WORKBENCH_MEDIA`:
+   photoUrl: '/suttap-media/real/bancada-real.jpg',
+   videoUrl: '/suttap-media/real/teste-nfc-real.mp4',
+
+3. Rode `npm run build` e publique no Git/Vercel — a seção "Peça real na mão, direto da nossa bancada em Goiânia" exibe automaticamente sua foto e seu player de vídeo!
