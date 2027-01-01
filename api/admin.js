@@ -10,12 +10,14 @@ import {
   clearFailedLogins,
   clearSecureCookie,
   getClientIp,
+  getStealthPortalPaths,
   isSameOriginRequest,
+  matchesSecretPath,
   parseCookies,
   readJsonBody,
   recordFailedLogin,
-  sendHtml,
   sendJson,
+  sendStealth404,
   setSecureCookie,
 } from '../lib/http.js';
 import { ALLOWED_NFC_TYPES, NFC_LINK_CATALOG } from '../lib/nfc-icons.js';
@@ -37,7 +39,6 @@ import {
   updateTableRecord,
   upsertNfcCard,
 } from '../lib/store.js';
-import { renderAdminHtml } from '../lib/admin-ui.js';
 
 export const ADMIN_COOKIE_NAME = 'suttap_admin_session';
 
@@ -88,24 +89,19 @@ function sanitizeLinks(rawLinks) {
 }
 
 export default async function handler(req, res) {
+  const { adminPath, merchantPath } = getStealthPortalPaths();
+  const portalKeyHeader = req.headers?.['x-suttap-portal-key'];
+
+  // Defesa stealth: sem o token criptográfico exato do link administrativo, finge 404 Not Found
+  if (!adminPath || !matchesSecretPath(portalKeyHeader, adminPath)) {
+    return sendStealth404(res, true);
+  }
+
   const url = new URL(req.url || '/', `https://${req.headers?.host || 'suttap.com'}`);
   const rawRoute = String(req.query?.route ?? '').replace(/^\/+|\/+$/g, '');
-  const isApiPath = url.pathname.startsWith('/api/admin') || Boolean(rawRoute);
   const route = rawRoute || url.pathname.replace(/^\/api\/admin\/?/, '').replace(/^\/+|\/+$/g, '');
-
-  // Página HTML principal do /admin
-  if (!isApiPath || (url.pathname === '/admin' && req.method === 'GET')) {
-    const creds = getAdminCredentials();
-    const session = getAuthenticatedAdmin(req);
-    return sendHtml(
-      res,
-      200,
-      renderAdminHtml({
-        authenticated: Boolean(session),
-        adminUser: session?.user || '',
-        configured: creds.configured,
-      }),
-    );
+  if (!route) {
+    return sendStealth404(res, true);
   }
 
   if (!isSameOriginRequest(req)) {
@@ -181,6 +177,7 @@ export default async function handler(req, res) {
       return sendJson(res, 200, {
         ok: true,
         adminUser: session.user,
+        merchantPortalUrl: merchantPath ? `https://suttap.com/${merchantPath}` : '',
         cards: cards.map(sanitizeCardForClient),
         merchantUsers,
         auditLogs,

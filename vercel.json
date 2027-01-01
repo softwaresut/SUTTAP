@@ -89,12 +89,8 @@
       "destination": "/api/table?serial=:serial"
     },
     {
-      "source": "/admin",
-      "destination": "/api/admin"
-    },
-    {
-      "source": "/painel",
-      "destination": "/api/merchant"
+      "source": "/:portalKey",
+      "destination": "/api/portal?k=:portalKey"
     }
   ]
 }

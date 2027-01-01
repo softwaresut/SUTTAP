@@ -169,9 +169,80 @@ const handlers = await Promise.all([
   import('../api/admin.js'),
   import('../api/merchant.js'),
   import('../api/webhooks-pix.js'),
+  import('../api/portal.js'),
 ]);
 for (const mod of handlers) {
   assert.equal(typeof mod.default, 'function', 'Cada endpoint em api/ deve exportar função default');
 }
 
-console.log('[SUTTAP:TEST] SUITE COMPLETA APROVADA: AES-256-GCM, scrypt, HMAC Admin/Merchant, Pix EMV CRC-16, Isolamento Mesa 30 vs Mesa 20, Webhooks MP/Asaas e 6 rotas API!');
+// 7. Defesa Stealth de Links Criptografados (/admin, /painel, /gestao -> 404 seco!)
+process.env.SUTTAP_ADMIN_SECRET_PATH = 'k9v2x8m4q7p1w6z3r5t8n2b4c6f1h3j5';
+process.env.SUTTAP_MERCHANT_SECRET_PATH = 'm4n7p2q9r5s1t8v3w6x2y9z4b7c1d5e8';
+process.env.SUTTAP_ADMIN_USER = 'admin';
+process.env.SUTTAP_ADMIN_PASSWORD = 'StrongTestPassword!2027';
+
+async function mockInvoke(fn, { method = 'GET', url = '/', query = {}, headers = {} } = {}) {
+  const resHeaders = {};
+  let body = '';
+  const res = {
+    statusCode: 200,
+    setHeader(k, v) { resHeaders[String(k).toLowerCase()] = v; },
+    getHeader(k) { return resHeaders[String(k).toLowerCase()]; },
+    end(chunk = '') { body += String(chunk); },
+  };
+  await fn({ method, url, query, headers, socket: { remoteAddress: '127.0.0.1' } }, res);
+  return { status: res.statusCode, headers: resHeaders, body };
+}
+
+const portalHandler = handlers[6].default;
+const adminHandler = handlers[3].default;
+const merchantHandler = handlers[4].default;
+
+for (const guess of ['admin', 'painel', 'gestao', 'login', 'dashboard', 'wp-admin', 'suttap-admin']) {
+  const r = await mockInvoke(portalHandler, { url: '/' + guess, query: { k: guess } });
+  assert.equal(r.status, 404, `Rota previsível /${guess} deve retornar 404 invisível`);
+}
+
+// API admin/merchant sem token stealth ou com token trocado -> 404
+assert.equal((await mockInvoke(adminHandler, { url: '/api/admin/bootstrap', query: { route: 'bootstrap' } })).status, 404);
+assert.equal(
+  (await mockInvoke(adminHandler, {
+    url: '/api/admin/bootstrap',
+    query: { route: 'bootstrap' },
+    headers: { 'x-suttap-portal-key': process.env.SUTTAP_MERCHANT_SECRET_PATH },
+  })).status,
+  404,
+  'Token de comerciante não pode revelar API admin',
+);
+assert.equal((await mockInvoke(merchantHandler, { url: '/api/merchant/overview', query: { route: 'overview' } })).status, 404);
+assert.equal(
+  (await mockInvoke(merchantHandler, {
+    url: '/api/merchant/overview',
+    query: { route: 'overview' },
+    headers: { 'x-suttap-portal-key': process.env.SUTTAP_ADMIN_SECRET_PATH },
+  })).status,
+  404,
+  'Token de admin não pode abrir API de comerciante',
+);
+
+// Somente o link criptografado exato responde 200 com Referrer-Policy: no-referrer e noindex
+const okAdmin = await mockInvoke(portalHandler, {
+  url: '/' + process.env.SUTTAP_ADMIN_SECRET_PATH,
+  query: { k: process.env.SUTTAP_ADMIN_SECRET_PATH },
+});
+assert.equal(okAdmin.status, 200);
+assert.equal(okAdmin.headers['referrer-policy'], 'no-referrer');
+assert.ok(String(okAdmin.headers['x-robots-tag']).includes('noindex'));
+assert.ok(okAdmin.body.includes('Acesso Administrativo'));
+assert.ok(!okAdmin.body.includes('href="/painel"'), 'Nenhum link óbvio /painel deve aparecer no HTML');
+
+const okMerchant = await mockInvoke(portalHandler, {
+  url: '/' + process.env.SUTTAP_MERCHANT_SECRET_PATH,
+  query: { k: process.env.SUTTAP_MERCHANT_SECRET_PATH },
+});
+assert.equal(okMerchant.status, 200);
+assert.equal(okMerchant.headers['referrer-policy'], 'no-referrer');
+assert.ok(String(okMerchant.headers['x-robots-tag']).includes('noindex'));
+assert.ok(okMerchant.body.includes('Entrar no seu Painel'));
+
+console.log('[SUTTAP:TEST] SUITE COMPLETA APROVADA: AES-256-GCM, scrypt, HMAC Admin/Merchant, Pix EMV CRC-16, Isolamento Mesa 30 vs Mesa 20, Webhooks MP/Asaas, 7 rotas API e Defesa Stealth 404!');

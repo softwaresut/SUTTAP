@@ -230,9 +230,6 @@ export function ContactQuoteSection({
             <a href="#duvidas" className="hover:text-white transition-colors">
               Dúvidas
             </a>
-            <a href="/painel" className="hover:text-white transition-colors">
-              Painel de Mesas
-            </a>
             <a
               href="https://www.gestcomp.app/"
               className="text-[#93C5FD] hover:text-white font-semibold transition-colors"

@@ -4,12 +4,14 @@ import {
   clearFailedLogins,
   clearSecureCookie,
   getClientIp,
+  getStealthPortalPaths,
   isSameOriginRequest,
+  matchesSecretPath,
   parseCookies,
   readJsonBody,
   recordFailedLogin,
-  sendHtml,
   sendJson,
+  sendStealth404,
   setSecureCookie,
 } from '../lib/http.js';
 import {
@@ -23,7 +25,6 @@ import {
   removeTabItem,
   touchMerchantLastLogin,
 } from '../lib/store.js';
-import { renderMerchantHtml } from '../lib/merchant-ui.js';
 
 export const MERCHANT_COOKIE_NAME = 'suttap_merchant_session';
 
@@ -37,23 +38,19 @@ function getAuthenticatedMerchant(req) {
 }
 
 export default async function handler(req, res) {
+  const { merchantPath } = getStealthPortalPaths();
+  const portalKeyHeader = req.headers?.['x-suttap-portal-key'];
+
+  // Defesa stealth: sem o token criptográfico exato do portal de mesas, finge 404 Not Found
+  if (!merchantPath || !matchesSecretPath(portalKeyHeader, merchantPath)) {
+    return sendStealth404(res, true);
+  }
+
   const url = new URL(req.url || '/', `https://${req.headers?.host || 'suttap.com'}`);
   const rawRoute = String(req.query?.route ?? '').replace(/^\/+|\/+$/g, '');
-  const isApiPath = url.pathname.startsWith('/api/merchant') || Boolean(rawRoute);
   const route = rawRoute || url.pathname.replace(/^\/api\/merchant\/?/, '').replace(/^\/+|\/+$/g, '');
-
-  // Página HTML principal do /painel
-  if (!isApiPath || (url.pathname === '/painel' && req.method === 'GET')) {
-    const session = getAuthenticatedMerchant(req);
-    return sendHtml(
-      res,
-      200,
-      renderMerchantHtml({
-        authenticated: Boolean(session),
-        displayName: session?.displayName || session?.username || '',
-        businessName: session?.businessName || '',
-      }),
-    );
+  if (!route) {
+    return sendStealth404(res, true);
   }
 
   if (!isSameOriginRequest(req)) {
