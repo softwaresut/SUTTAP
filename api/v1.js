@@ -7,7 +7,9 @@ import {
   getOrCreateExactTablePix,
   recordNfcClick,
 } from '../lib/store.js';
-import { buildAppleWifiMobileConfig, buildWifiQrString, parseWifiLink } from '../lib/wifi-profile.js';
+import { isSupabaseConfigured } from '../lib/supabase.js';
+import { getStealthPortalPaths } from '../lib/http.js';
+import { buildWifiQrString, buildAppleWifiMobileConfig, parseWifiLink } from '../lib/wifi-profile.js';
 
 function sendJson(res, status, obj, cacheControl = 'no-store') {
   res.statusCode = status;
@@ -29,6 +31,17 @@ export default async function handler(req, res) {
   const route = String(req.query?.route ?? url.pathname.replace(/^\/api\/v1\/?/, '')).replace(/^\/+|\/+$/g, '');
 
   try {
+    // 0. Health check seguro (somente booleanos, zero segredos)
+    if (route === 'health' && req.method === 'GET') {
+      const portals = getStealthPortalPaths();
+      return sendJson(res, 200, {
+        ok: true,
+        dbConfigured: isSupabaseConfigured(),
+        adminPortalConfigured: Boolean(portals.adminPath),
+        merchantPortalConfigured: Boolean(portals.merchantPath),
+      });
+    }
+
     // 1. Track Hub link click
     if (route === 'nfc/click' && req.method === 'POST') {
       const body = await readJsonBody(req).catch(() => ({}));
