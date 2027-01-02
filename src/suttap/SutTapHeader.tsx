@@ -15,15 +15,36 @@ export function SutTapHeader({ onSelectVisit }: { onSelectVisit: () => void }) {
   return (
     <header className="fixed top-0 inset-x-0 z-50 bg-[#0E0F12]/90 backdrop-blur-md border-b border-white/[0.08]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <a href="#inicio" className="flex items-center gap-2 shrink-0">
-          <span className="font-display text-base font-bold tracking-[-0.02em] text-[#F4F2ED]">
-            SUT Tap
-          </span>
-          <span className="text-zinc-600 text-xs" aria-hidden="true">
-            /
-          </span>
-          <span className="font-display text-base font-bold tracking-[-0.02em] text-[#3B82F6]">
-            SUT.3D
+        <a href="#inicio" className="flex items-center gap-2.5 shrink-0">
+          <img
+            src="/brand/suttap-mark-dark.svg"
+            alt="SUT.Tap"
+            width={28}
+            height={28}
+            className="w-7 h-7 shrink-0"
+          />
+          <span className="flex items-center gap-2">
+            <span className="font-display text-base font-bold tracking-[-0.02em] inline-flex items-baseline">
+              <span className="text-[#F4F2ED]">SUT</span>
+              <span
+                aria-hidden="true"
+                className="inline-block w-[4px] h-[4px] bg-[#3B82F6] mx-[2px]"
+              />
+              <span className="sr-only">.</span>
+              <span className="text-[#3B82F6]">Tap</span>
+            </span>
+            <span className="text-zinc-600 text-xs" aria-hidden="true">
+              /
+            </span>
+            <span className="font-display text-base font-bold tracking-[-0.02em] text-zinc-400 inline-flex items-baseline">
+              <span>SUT</span>
+              <span
+                aria-hidden="true"
+                className="inline-block w-[4px] h-[4px] bg-[#3B82F6] mx-[2px]"
+              />
+              <span className="sr-only">.</span>
+              <span>3D</span>
+            </span>
           </span>
         </a>
 

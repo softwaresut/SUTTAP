@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 286 96" fill="none" role="img" aria-label="SUT.Tap Logo Horizontal Oficial Modo Claro">
+  <defs>
+    <linearGradient id="stHorizLight" x1="64" y1="43" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="38%" stop-color="#1D4ED8"/>
+      <stop offset="72%" stop-color="#1E3A8A"/>
+      <stop offset="100%" stop-color="#111317"/>
+    </linearGradient>
+    <clipPath id="stHorizClipLight">
+      <circle cx="64" cy="64" r="41.8"/>
+    </clipPath>
+  </defs>
+  <g transform="translate(-9.6, -9.6) scale(0.9)" clip-path="url(#stHorizClipLight)">
+    <line x1="64" y1="27" x2="64" y2="101" stroke="#2563EB" stroke-width="9.5" stroke-linecap="butt"/>
+    <path d="M 79.6 50.8 A 21 21 0 0 0 44.6 57.5 C 40.4 65.8, 46.5 68.75, 56.5 68.75 H 99.5"
+          stroke="#111317" stroke-width="9.5" stroke-linecap="butt" stroke-linejoin="round"/>
+    <circle cx="64" cy="64" r="37" stroke="url(#stHorizLight)" stroke-width="9.5"/>
+  </g>
+  <!-- SUT (graphite, matches S) + Square Blue Dot + Tap (blue, matches T) -->
+  <text x="96" y="61" fill="#111317" font-family="'Space Grotesk', 'Segoe UI', Inter, sans-serif" font-size="42" font-weight="700" letter-spacing="-1.2">SUT</text>
+  <rect x="177.5" y="53.5" width="7.5" height="7.5" fill="#2563EB"/>
+  <text x="190" y="61" fill="#2563EB" font-family="'Space Grotesk', 'Segoe UI', Inter, sans-serif" font-size="42" font-weight="700" letter-spacing="-1.2">Tap</text>
+</svg>

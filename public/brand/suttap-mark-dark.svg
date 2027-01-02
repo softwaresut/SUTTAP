@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 88 88" fill="none" role="img" aria-label="SUT.Tap Simbolo Oficial Modo Escuro">
+  <defs>
+    <linearGradient id="stRingDark" x1="64" y1="43" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="36%" stop-color="#60A5FA"/>
+      <stop offset="72%" stop-color="#C8E0FE"/>
+      <stop offset="100%" stop-color="#F4F2ED"/>
+    </linearGradient>
+    <clipPath id="stClipDark">
+      <circle cx="64" cy="64" r="41.8"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#stClipDark)">
+    <line x1="64" y1="27" x2="64" y2="101" stroke="#3B82F6" stroke-width="9.5" stroke-linecap="butt"/>
+    <path d="M 79.6 50.8 A 21 21 0 0 0 44.6 57.5 C 40.4 65.8, 46.5 68.75, 56.5 68.75 H 99.5"
+          stroke="#F4F2ED" stroke-width="9.5" stroke-linecap="butt" stroke-linejoin="round"/>
+    <circle cx="64" cy="64" r="37" stroke="url(#stRingDark)" stroke-width="9.5"/>
+  </g>
+</svg>
