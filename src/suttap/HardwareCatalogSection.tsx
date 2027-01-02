@@ -18,7 +18,7 @@ const DEMO_VIDEOS = [
   },
   {
     id: 'magsafe-charge',
-    title: 'Carregamento MagSafe 15W deitado na horizontal',
+    title: 'Carregamento MagSafe 15W apoiado na vertical',
     caption:
       'Animação 3D da base SUT Charge Solo: o aparelho apoia na rampa lisa, desliza até travar no gancho inferior e deixa sua escultura 3D sempre visível acima.',
     src: '/suttap-media/videos/suttap-magsafe-demo.mp4',
