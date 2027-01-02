@@ -1,13 +1,20 @@
-import { useEffect, useRef } from 'react';
 import { ArrowRight, KeyRound } from 'lucide-react';
 import { formatBRL, MODULAR_BASE_FAMILIES, SUT_KEY_SPECS } from './data';
+import { LiveClockDemoVideo } from './LiveClockDemoVideo';
+import type { ClockTrackId } from './videoClockTracks';
 
 interface HardwareCatalogSectionProps {
   onSimulateBase: (familyId: string) => void;
   onQuoteKeychain: () => void;
 }
 
-const DEMO_VIDEOS = [
+const DEMO_VIDEOS: Array<{
+  id: ClockTrackId;
+  title: string;
+  caption: string;
+  src: string;
+  poster: string;
+}> = [
   {
     id: 'nfc-tap',
     title: 'Aproximou o celular, abriu o Hub na hora',
@@ -25,41 +32,6 @@ const DEMO_VIDEOS = [
     poster: '/suttap-media/bases/05_sut_charge_solo.jpg',
   },
 ];
-
-function AutoPlayDemoVideo({ src, poster, title }: { src: string; poster: string; title: string }) {
-  const ref = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const vid = ref.current;
-    if (!vid) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          void vid.play().catch(() => {});
-        } else {
-          vid.pause();
-        }
-      },
-      { threshold: 0.2 },
-    );
-    io.observe(vid);
-    return () => io.disconnect();
-  }, []);
-
-  return (
-    <video
-      ref={ref}
-      src={src}
-      poster={poster}
-      aria-label={title}
-      muted
-      loop
-      playsInline
-      preload="metadata"
-      className="w-full h-full object-cover"
-    />
-  );
-}
 
 export function HardwareCatalogSection({
   onSimulateBase,
@@ -309,7 +281,7 @@ export function HardwareCatalogSection({
                 className="rounded-xl overflow-hidden bg-[#15171C] border border-white/[0.08] flex flex-col"
               >
                 <div className="relative aspect-video bg-[#0E0F12] overflow-hidden">
-                  <AutoPlayDemoVideo src={src} poster={poster} title={title} />
+                  <LiveClockDemoVideo trackId={id} src={src} poster={poster} title={title} />
                 </div>
                 <div className="p-5 space-y-1.5">
                   <h4 className="font-display text-base font-bold text-[#F4F2ED]">{title}</h4>
