@@ -4,6 +4,8 @@ import { trackEvent } from '../config/contact';
 import {
   type BaseSizeKey,
   buildSimulatorWhatsAppUrl,
+  CHARGE_POWER_OPTIONS,
+  type ChargePowerOptionId,
   CUSTOM_MODELING_TIERS,
   formatBRL,
   MODULAR_BASE_FAMILIES,
@@ -24,7 +26,8 @@ export function CombosSection({ selectedBaseId, onSelectCombo }: CombosSectionPr
   const [simFamilyId, setSimFamilyId] = useState<string>(selectedBaseId || 'crown');
   const [simSize, setSimSize] = useState<BaseSizeKey>('M');
   const [simQty, setSimQty] = useState<number>(10);
-  const [simHub, setSimHub] = useState<'exclusive' | 'starter' | 'none'>('exclusive');
+  const [simHub, setSimHub] = useState<'salao' | 'exclusive' | 'starter' | 'none'>('exclusive');
+  const [simPower, setSimPower] = useState<ChargePowerOptionId>('outlet');
   const [simMode, setSimMode] = useState<'rent' | 'buy'>('rent');
 
   useEffect(() => {
@@ -37,24 +40,39 @@ export function CombosSection({ selectedBaseId, onSelectCombo }: CombosSectionPr
     MODULAR_BASE_FAMILIES.find((f) => f.id === simFamilyId) || MODULAR_BASE_FAMILIES[0];
   const activeSizeObj =
     activeFamily.sizes.find((s) => s.size === simSize) || activeFamily.sizes[1];
+  const isChargeLine = activeFamily.line === 'charge';
+  const activePowerObj =
+    (isChargeLine
+      ? CHARGE_POWER_OPTIONS.find((p) => p.id === simPower)
+      : CHARGE_POWER_OPTIONS[0]) || CHARGE_POWER_OPTIONS[0];
 
   const hubMonthly =
-    simHub === 'exclusive' ? 39.9 : simHub === 'starter' ? 19.9 : 0;
+    simHub === 'salao'
+      ? 89.9
+      : simHub === 'exclusive'
+        ? 39.9
+        : simHub === 'starter'
+          ? 19.9
+          : 0;
   const hubLabel =
-    simHub === 'exclusive'
-      ? 'Hub Exclusive (R$ 39,90/mês)'
-      : simHub === 'starter'
-        ? 'Hub Starter (R$ 19,90/mês)'
-        : 'Sem Hub (link próprio do cliente)';
+    simHub === 'salao'
+      ? 'Salão & Mesas com Pix (R$ 89,90/mês)'
+      : simHub === 'exclusive'
+        ? 'Hub Exclusive (R$ 39,90/mês)'
+        : simHub === 'starter'
+          ? 'Hub Starter (R$ 19,90/mês)'
+          : 'Sem Hub (link próprio do cliente)';
 
-  const totalRentBases = activeSizeObj.rentMonthly * simQty;
+  const unitRentTotal = activeSizeObj.rentMonthly + activePowerObj.rentAddPerBase;
+  const unitBuyTotal = activeSizeObj.buyPrice + activePowerObj.buyAddPerBase;
+  const totalRentBases = unitRentTotal * simQty;
   const totalRentAll = totalRentBases + hubMonthly;
-  const totalBuyBases = activeSizeObj.buyPrice * simQty;
+  const totalBuyBases = unitBuyTotal * simQty;
 
   const estimateSummary =
     simMode === 'rent'
-      ? `${formatBRL(totalRentAll)}/mês (${simQty}× ${formatBRL(activeSizeObj.rentMonthly)} + ${hubLabel})`
-      : `${formatBRL(totalBuyBases)} nas bases${hubMonthly > 0 ? ` + ${hubLabel}` : ''}`;
+      ? `${formatBRL(totalRentAll)}/mês (${simQty}× ${formatBRL(unitRentTotal)} + ${hubLabel})`
+      : `${formatBRL(totalBuyBases)} no hardware${hubMonthly > 0 ? ` + ${hubLabel}` : ''}`;
 
   function handleSendSimulatorWhatsApp() {
     trackEvent('suttap_simulator_whatsapp', {
@@ -63,6 +81,7 @@ export function CombosSection({ selectedBaseId, onSelectCombo }: CombosSectionPr
       qty: simQty,
       mode: simMode,
       hub: simHub,
+      power: activePowerObj.id,
     });
     const url = buildSimulatorWhatsAppUrl({
       baseName: activeFamily.name,
@@ -71,6 +90,7 @@ export function CombosSection({ selectedBaseId, onSelectCombo }: CombosSectionPr
       qty: simQty,
       mode: simMode,
       hubLabel,
+      powerLabel: isChargeLine ? activePowerObj.name : undefined,
       estimateSummary,
     });
     window.open(url, '_blank', 'noopener,noreferrer');
@@ -124,8 +144,8 @@ export function CombosSection({ selectedBaseId, onSelectCombo }: CombosSectionPr
                 <li className="flex items-start gap-2.5">
                   <Check className="w-4 h-4 text-[#1D4ED8] shrink-0 mt-0.5" />
                   <span>
-                    Troca sem custo em caso de defeito técnico no carregador MagSafe ou no chip NFC
-                    enquanto durar a assinatura.
+                    Troca sem custo em caso de defeito técnico no carregador, no chip NFC ou nas
+                    power banks do kit portátil enquanto durar a assinatura.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
@@ -137,7 +157,10 @@ export function CombosSection({ selectedBaseId, onSelectCombo }: CombosSectionPr
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Check className="w-4 h-4 text-[#1D4ED8] shrink-0 mt-0.5" />
-                  <span>Permanência mínima de 6 meses.</span>
+                  <span>
+                    Permanência mínima de 6 meses nas bases (12 meses quando incluir kit de baterias
+                    portáteis em rodízio).
+                  </span>
                 </li>
               </ul>
             </div>
@@ -166,8 +189,8 @@ export function CombosSection({ selectedBaseId, onSelectCombo }: CombosSectionPr
                 <li className="flex items-start gap-2.5">
                   <Check className="w-4 h-4 text-zinc-700 shrink-0 mt-0.5" />
                   <span>
-                    Você decide se assina o Hub SUT Tap (R$ 19,90 ou R$ 39,90/mês) ou aponta direto
-                    para um link seu.
+                    Você decide se assina o Hub SUT Tap (Starter R$ 19,90, Exclusive R$ 39,90 ou
+                    Salão &amp; Mesas com Pix R$ 89,90/mês) ou aponta direto para um link seu.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
@@ -314,12 +337,13 @@ export function CombosSection({ selectedBaseId, onSelectCombo }: CombosSectionPr
 
               <div>
                 <span className="block text-xs font-semibold text-zinc-700 mb-2.5">
-                  4. Plano do Hub Digital (valor único para todas as mesas)
+                  4. Plano do Hub Digital (valor único para o salão inteiro)
                 </span>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {[
-                    { id: 'exclusive' as const, title: 'Exclusive', sub: 'R$ 39,90/mês (Vídeo + Som)' },
-                    { id: 'starter' as const, title: 'Starter', sub: 'R$ 19,90/mês (Essencial)' },
+                    { id: 'salao' as const, title: 'Salão & Mesas (Pix)', sub: 'R$ 89,90/mês • Painel + até 40 mesas' },
+                    { id: 'exclusive' as const, title: 'Exclusive', sub: 'R$ 39,90/mês • Vídeo + Som' },
+                    { id: 'starter' as const, title: 'Starter', sub: 'R$ 19,90/mês • Essencial' },
                     { id: 'none' as const, title: 'Sem Hub', sub: 'Link próprio da loja' },
                   ].map((opt) => {
                     const active = simHub === opt.id;
@@ -341,6 +365,47 @@ export function CombosSection({ selectedBaseId, onSelectCombo }: CombosSectionPr
                   })}
                 </div>
               </div>
+
+              {isChargeLine && (
+                <div>
+                  <span className="block text-xs font-semibold text-zinc-700 mb-2.5">
+                    5. Alimentação da Linha Charge (tomada ou kit bateria sem fio sob a mesa)
+                  </span>
+                  <div className="grid grid-cols-1 gap-2">
+                    {CHARGE_POWER_OPTIONS.map((opt) => {
+                      const active = simPower === opt.id;
+                      const addLabel =
+                        opt.id === 'outlet'
+                          ? 'Incluso (usa tomada)'
+                          : simMode === 'rent'
+                            ? `+ ${formatBRL(opt.rentAddPerBase)}/mês por mesa`
+                            : `+ ${formatBRL(opt.buyAddPerBase)} por mesa`;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setSimPower(opt.id)}
+                          className={`p-3 rounded-lg border text-left transition-colors ${
+                            active
+                              ? 'border-[#1D4ED8] bg-white text-[#111317]'
+                              : 'border-[#DCD8CE] bg-transparent text-zinc-700 hover:bg-white/60'
+                          }`}
+                        >
+                          <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <span className="font-display text-xs font-bold">{opt.name}</span>
+                            <span className="text-[11px] font-semibold text-[#1D4ED8] tabular-nums">
+                              {addLabel}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-zinc-500 mt-1 leading-relaxed">
+                            {opt.detail}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Right Result Panel — Single clean dark slate receipt */}
@@ -371,8 +436,20 @@ export function CombosSection({ selectedBaseId, onSelectCombo }: CombosSectionPr
                   <dl className="text-xs text-zinc-300 space-y-1.5 pt-3 border-t border-white/10">
                     <div className="flex justify-between gap-2">
                       <dt>{simQty}× base ({formatBRL(activeSizeObj.rentMonthly)}/mês)</dt>
-                      <dd className="font-semibold tabular-nums">{formatBRL(totalRentBases)}/mês</dd>
+                      <dd className="font-semibold tabular-nums">
+                        {formatBRL(activeSizeObj.rentMonthly * simQty)}/mês
+                      </dd>
                     </div>
+                    {isChargeLine && activePowerObj.rentAddPerBase > 0 && (
+                      <div className="flex justify-between gap-2">
+                        <dt>
+                          {simQty}× {activePowerObj.name.split(' (')[0]}
+                        </dt>
+                        <dd className="font-semibold tabular-nums">
+                          + {formatBRL(activePowerObj.rentAddPerBase * simQty)}/mês
+                        </dd>
+                      </div>
+                    )}
                     <div className="flex justify-between gap-2">
                       <dt>{hubLabel.split(' (')[0]}</dt>
                       <dd className="font-semibold tabular-nums">{formatBRL(hubMonthly)}/mês</dd>
@@ -394,8 +471,20 @@ export function CombosSection({ selectedBaseId, onSelectCombo }: CombosSectionPr
                   <dl className="text-xs text-zinc-300 space-y-1.5 pt-3 border-t border-white/10">
                     <div className="flex justify-between gap-2">
                       <dt>{simQty}× base ({formatBRL(activeSizeObj.buyPrice)} un.)</dt>
-                      <dd className="font-semibold tabular-nums">{formatBRL(totalBuyBases)}</dd>
+                      <dd className="font-semibold tabular-nums">
+                        {formatBRL(activeSizeObj.buyPrice * simQty)}
+                      </dd>
                     </div>
+                    {isChargeLine && activePowerObj.buyAddPerBase > 0 && (
+                      <div className="flex justify-between gap-2">
+                        <dt>
+                          {simQty}× {activePowerObj.name.split(' (')[0]}
+                        </dt>
+                        <dd className="font-semibold tabular-nums">
+                          + {formatBRL(activePowerObj.buyAddPerBase * simQty)}
+                        </dd>
+                      </div>
+                    )}
                     <div className="flex justify-between gap-2">
                       <dt>{hubLabel.split(' (')[0]}</dt>
                       <dd className="font-semibold tabular-nums">
@@ -542,33 +631,59 @@ export function CombosSection({ selectedBaseId, onSelectCombo }: CombosSectionPr
             ))}
           </div>
 
-          {/* Hub Plans + Modelagem 3D */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-4">
-            <div className="lg:col-span-7 space-y-3">
+          {/* Hub Plans (3 tiers: Starter, Exclusive, Salão & Mesas) */}
+          <div className="space-y-4 pt-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h4 className="font-display text-sm font-bold text-[#111317]">
-                Planos do SUT Tap Hub
+                Planos do SUT Tap Hub (valor fixo para o estabelecimento)
               </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {SUTTAP_HUB_PLANS.map((plan) => (
-                  <div
-                    key={plan.id}
-                    className="rounded-lg border border-[#DFDBD2] bg-white p-4 space-y-2"
-                  >
+              <span className="text-xs text-zinc-500">
+                {billingCycle === 'annual' ? 'Valores com desconto no plano anual' : 'Valores no plano mensal'}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {SUTTAP_HUB_PLANS.map((plan) => (
+                <div
+                  key={plan.id}
+                  className={`rounded-lg border p-5 flex flex-col justify-between gap-3 ${
+                    plan.id === 'salao'
+                      ? 'border-[#1D4ED8]/45 bg-[#FAF9F6]'
+                      : 'border-[#DFDBD2] bg-white'
+                  }`}
+                >
+                  <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-display text-sm font-bold text-[#111317]">
-                        {plan.id === 'exclusive' ? 'Exclusive' : 'Starter'}
-                      </span>
-                      <span className="font-display text-sm font-bold text-[#1D4ED8] tabular-nums">
+                      <div className="flex items-center gap-2">
+                        <span className="font-display text-sm font-bold text-[#111317]">
+                          {plan.name}
+                        </span>
+                        {plan.badge && (
+                          <span className="px-2 py-0.5 rounded bg-[#1D4ED8] text-white text-[10px] font-bold">
+                            {plan.badge}
+                          </span>
+                        )}
+                      </div>
+                      <span className="font-display text-sm font-bold text-[#1D4ED8] tabular-nums shrink-0">
                         {billingCycle === 'annual' ? plan.annualPrice : plan.monthlyPrice}
                       </span>
                     </div>
                     <p className="text-xs text-zinc-600 leading-relaxed">{plan.summary}</p>
-                    <p className="text-[11px] font-medium text-zinc-700">{plan.updatesQuota}</p>
                   </div>
-                ))}
-              </div>
+                  <div className="pt-2 border-t border-[#E7E3DA] flex items-center justify-between gap-2 text-[11px]">
+                    <span className="font-medium text-zinc-700">{plan.updatesQuota}</span>
+                    {billingCycle === 'annual' && (
+                      <span className="text-[#1D4ED8] font-semibold shrink-0">
+                        {plan.annualSavings}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
+          </div>
 
+          {/* Modelagem 3D + Kits de Energia Portátil */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2">
             <div className="lg:col-span-5 space-y-3">
               <h4 className="font-display text-sm font-bold text-[#111317]">
                 Modelagem 3D da logo (taxa única)
@@ -585,6 +700,27 @@ export function CombosSection({ selectedBaseId, onSelectCombo }: CombosSectionPr
                       </span>
                     </div>
                     <p className="text-xs text-zinc-600 leading-relaxed">{tier.detail}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 space-y-3">
+              <h4 className="font-display text-sm font-bold text-[#111317]">
+                Kits de Energia Portátil para mesas sem tomada (opcional na Linha Charge)
+              </h4>
+              <div className="rounded-lg border border-[#DFDBD2] divide-y divide-[#E7E3DA] bg-white">
+                {CHARGE_POWER_OPTIONS.filter((o) => o.id !== 'outlet').map((opt) => (
+                  <div key={opt.id} className="p-4 space-y-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-display text-xs font-bold text-[#111317]">
+                        {opt.name}
+                      </span>
+                      <span className="font-display text-xs font-bold text-[#1D4ED8] tabular-nums">
+                        +{formatBRL(opt.rentAddPerBase)}/mês ou +{formatBRL(opt.buyAddPerBase)} compra
+                      </span>
+                    </div>
+                    <p className="text-xs text-zinc-600 leading-relaxed">{opt.detail}</p>
                   </div>
                 ))}
               </div>

@@ -35,7 +35,7 @@ export interface SutTapCombo {
 }
 
 export interface SutTapHubPlan {
-  id: 'starter' | 'exclusive';
+  id: 'starter' | 'exclusive' | 'salao';
   name: string;
   monthlyPrice: string;
   annualPrice: string;
@@ -45,7 +45,46 @@ export interface SutTapHubPlan {
   updatesQuota: string;
   summary: string;
   featured?: boolean;
+  badge?: string;
 }
+
+export type ChargePowerOptionId = 'outlet' | 'pb-essential' | 'pb-pro';
+
+export interface ChargePowerOption {
+  id: ChargePowerOptionId;
+  name: string;
+  shortLabel: string;
+  detail: string;
+  buyAddPerBase: number;
+  rentAddPerBase: number;
+}
+
+export const CHARGE_POWER_OPTIONS: ChargePowerOption[] = [
+  {
+    id: 'outlet',
+    name: 'Ligada na tomada',
+    shortLabel: 'Tomada / Balcão (padrão)',
+    detail: 'Os cabos de indução saem por baixo da base direto para uma fonte USB perto da parede ou balcão.',
+    buyAddPerBase: 0,
+    rentAddPerBase: 0,
+  },
+  {
+    id: 'pb-essential',
+    name: 'Kit Bateria Essencial (rodízio 2×)',
+    shortLabel: '2× Power Bank Essencial + suporte sob a mesa',
+    detail: '2 power banks por mesa (1 em uso + 1 carregando) + suporte fixado embaixo da mesa. Ideal para Charge Solo ou giro moderado (2 a 3 recargas/turno).',
+    buyAddPerBase: 319.9,
+    rentAddPerBase: 29.9,
+  },
+  {
+    id: 'pb-pro',
+    name: 'Kit Bateria Pro 65W ANATEL (rodízio 2×)',
+    shortLabel: '2× Power Bank 65W homologada + suporte sob a mesa',
+    detail: '2 power banks 20.000 mAh 65W homologadas ANATEL com 2 saídas rápidas independentes + suporte sob a mesa. Ideal para Charge Duo em salão movimentado (3 a 5 recargas/turno).',
+    buyAddPerBase: 629.9,
+    rentAddPerBase: 54.9,
+  },
+];
 
 /**
  * Espaço pronto para a foto real e o vídeo real da bancada em Goiânia.
@@ -199,6 +238,19 @@ export const SUTTAP_HUB_PLANS: SutTapHubPlan[] = [
       'Vídeo em loop no fundo, música ambiente opcional, cartões translúcidos, banner com foto, horário "Aberto agora", salvar contato e página sem marca da SUT.',
     featured: true,
   },
+  {
+    id: 'salao',
+    name: 'Salão & Mesas',
+    badge: 'Restaurantes',
+    monthlyPrice: 'R$ 89,90/mês',
+    annualPrice: 'R$ 958,80/ano',
+    monthlyValue: 89.9,
+    annualValue: 958.8,
+    annualSavings: 'R$ 79,90/mês no anual',
+    updatesQuota: 'Até 40 mesas inclusas com painel isolado e relatórios CSV',
+    summary:
+      'Tudo do Exclusive + painel criptografado de gestão do salão, número de série único por mesa, Pix exato atualizado em tempo real no NFC e baixa automática via Mercado Pago ou Asaas.',
+  },
 ];
 
 export const SUTTAP_COMBOS: SutTapCombo[] = [
@@ -328,7 +380,15 @@ export const SUTTAP_FAQ = [
   },
   {
     q: 'Qual a diferença entre comprar as bases e assinar por mês?',
-    a: 'Na compra direta você paga uma vez pelas peças físicas (com 90 dias de garantia) e escolhe se quer manter o Hub mensal ou usar um link próprio. Na assinatura mensal, você paga a personalização da sua logo mais um valor pequeno por mês em cada base (permanência mínima de 6 meses), com troca rápida sem custo se der defeito no carregador ou no NFC.',
+    a: 'Na compra direta você paga uma vez pelas peças físicas (com 90 dias de garantia) e escolhe se quer manter o Hub mensal ou usar um link próprio. Na assinatura mensal, você paga a personalização da sua logo mais uma mensalidade acessível por base (permanência mínima de 6 meses nas bases e 12 meses nos kits com baterias portáteis), com troca rápida sem custo em caso de defeito no carregador, no NFC ou nas baterias durante a assinatura.',
+  },
+  {
+    q: 'Como funciona a Linha Charge em mesas no meio do salão sem tomada?',
+    a: 'A Linha Charge usa somente carregamento por indução vedado contra líquidos (sem entradas USB abertas sobre a mesa). Em mesas sem tomada, fornecemos o suporte discreto embaixo da mesa com rodízio de 2 power banks por mesa (uma em uso e uma carregando na retaguarda): no início do expediente a equipe encaixa a bateria e conecta os cabos em segundos, sem obra elétrica nem fio atravessando o salão.',
+  },
+  {
+    q: 'Como funciona o plano Salão & Mesas com Pix por mesa?',
+    a: 'Cada mesa recebe um número de série permanente gravado no chip NFC. O garçom ou caixa lança os pedidos da mesa no painel criptografado do salão e o Pix daquele totem atualiza na hora com o valor exato — sem nenhum risco de o valor da Mesa 30 aparecer na Mesa 20. Com Mercado Pago ou Asaas integrados, a mesa é liberada automaticamente assim que o cliente paga.',
   },
   {
     q: 'Vocês entregam fora de Goiânia?',
@@ -373,6 +433,7 @@ export function buildSimulatorWhatsAppUrl(params: {
   qty: number;
   mode: 'rent' | 'buy';
   hubLabel: string;
+  powerLabel?: string;
   estimateSummary: string;
 }): string {
   const modeText =
@@ -382,9 +443,14 @@ export function buildSimulatorWhatsAppUrl(params: {
     `• Modalidade: ${modeText}`,
     `• Modelo: ${params.baseName} tamanho ${params.size} (${params.dimensions})`,
     `• Quantidade: ${params.qty} unidade(s)`,
+  ];
+  if (params.powerLabel) {
+    lines.push(`• Alimentação: ${params.powerLabel}`);
+  }
+  lines.push(
     `• Hub Digital: ${params.hubLabel}`,
     `• Estimativa: ${params.estimateSummary}`,
     '• Quero enviar minha logo para ver a prévia 3D.',
-  ];
+  );
   return buildWhatsAppUrl(lines.join('\n'));
 }

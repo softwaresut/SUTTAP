@@ -166,7 +166,7 @@ export function HardwareCatalogSection({
               Linha Charge: carregamento sem fio MagSafe 15W + NFC
             </h3>
             <span className="text-xs text-zinc-400">
-              Funciona com iPhone e Android Qi, com cabo USB-C saindo por baixo
+              Somente indução vedada contra líquidos — liga na tomada ou em kit power bank sob a mesa
             </span>
           </div>
 
@@ -212,18 +212,21 @@ export function HardwareCatalogSection({
                     <div className="space-y-3 pt-4 border-t border-white/[0.08]">
                       <div className="flex items-baseline justify-between gap-4 text-xs">
                         <div>
-                          <span className="block text-zinc-400">Compra única</span>
+                          <span className="block text-zinc-400">Compra única (tomada)</span>
                           <strong className="font-display text-base font-bold text-[#F4F2ED] tabular-nums">
                             {formatBRL(minBuy)}
                           </strong>
                         </div>
                         <div className="text-right">
-                          <span className="block text-zinc-400">Assinatura</span>
+                          <span className="block text-zinc-400">Assinatura (tomada)</span>
                           <strong className="font-display text-base font-bold text-[#93C5FD] tabular-nums">
                             {formatBRL(minRent)}/mês
                           </strong>
                         </div>
                       </div>
+                      <p className="text-[11px] text-zinc-400">
+                        Para mesas sem tomada, adicione o Kit Bateria Portátil (rodízio 2× power banks) no simulador abaixo.
+                      </p>
 
                       <button
                         type="button"
